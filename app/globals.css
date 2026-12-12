@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Unified GPU-only entrance keyframes — preserve instant readability, never stall paint */
+@keyframes hero-settle-up {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-portrait-settle {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-backdrop-settle {
+  from {
+    opacity: 0.01;
+    transform: translate3d(-6px, 8px, 0) rotate(-3.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0.92;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-enter {
+  animation: hero-settle-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-d1 {
+  animation: hero-settle-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+}
+
+.hero-enter-d2 {
+  animation: hero-settle-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.hero-enter-d3 {
+  animation: hero-settle-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 135ms both;
+}
+
+.hero-enter-d4 {
+  animation: hero-settle-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.hero-enter-d5 {
+  animation: hero-settle-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 225ms both;
+}
+
+.hero-portrait-enter {
+  animation: hero-portrait-settle 540ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.hero-backdrop-enter {
+  animation: hero-backdrop-settle 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.page-transition-enter {
+  animation: page-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

@@ -1,0 +1,359 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Global Hardened Primitives ─────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'sadeenservice@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list &&
+        val.size() <= maxItems &&
+        (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidEmail(val) {
+      return isBoundedString(val, 5, 200) &&
+        val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // ── Entity Validation Blueprints (Pillar 2: Anti-Update-Gap) ───────────
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+        isValidEmail(data.email) &&
+        isBoundedString(data.addedBy, 1, 128) &&
+        data.addedBy == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPortfolioDocument(data, stateId) {
+      return data.keys().hasAll([
+          'stateKey', 'personalInfo', 'hero', 'about', 'workingApproach',
+          'skills', 'services', 'contactInfo', 'settings', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'stateKey', 'personalInfo', 'hero', 'about', 'workingApproach',
+          'skills', 'services', 'contactInfo', 'settings', 'updatedBy', 'updatedAt'
+        ]) &&
+        (stateId == 'published' || stateId == 'draft') &&
+        data.stateKey == stateId &&
+        data.personalInfo is map &&
+        data.hero is map &&
+        data.about is map &&
+        data.workingApproach is map &&
+        data.skills is list && data.skills.size() <= 80 &&
+        data.services is list && data.services.size() <= 20 &&
+        data.contactInfo is map &&
+        data.settings is map &&
+        isBoundedString(data.updatedBy, 1, 128) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMapList(val, maxItems) {
+      return val is list &&
+        val.size() <= maxItems &&
+        (val.size() == 0 || val[0] is map);
+    }
+
+    function isValidProjectItem(data) {
+      return data.keys().hasAll([
+          'slug', 'name', 'category', 'filterKey', 'shortDescription',
+          'fullDescription', 'technologies', 'focusAreas', 'thumbnailImage',
+          'coverImage', 'galleryImages', 'screenshots', 'liveUrl',
+          'liveDemoPublic', 'adminDemoUrl', 'adminDemoPublic', 'adminDemoNote',
+          'githubUrl', 'technicalDetails', 'features', 'story', 'status',
+          'featured', 'displayOrder', 'visible', 'published', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'name', 'category', 'filterKey', 'shortDescription',
+          'fullDescription', 'technologies', 'focusAreas', 'thumbnailImage',
+          'coverImage', 'galleryImages', 'screenshots', 'liveUrl',
+          'liveDemoPublic', 'adminDemoUrl', 'adminDemoPublic', 'adminDemoNote',
+          'githubUrl', 'technicalDetails', 'features', 'story', 'status',
+          'featured', 'displayOrder', 'visible', 'published', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.slug, 1, 120) &&
+        data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$') &&
+        isBoundedString(data.name, 1, 120) &&
+        isBoundedString(data.category, 1, 80) &&
+        (data.filterKey in ['saas', 'ecommerce', 'web', 'other']) &&
+        isBoundedString(data.shortDescription, 1, 400) &&
+        isBoundedString(data.fullDescription, 0, 4000) &&
+        isValidStringList(data.technologies, 20) &&
+        isValidStringList(data.focusAreas, 10) &&
+        isBoundedString(data.thumbnailImage, 0, 500) &&
+        isBoundedString(data.coverImage, 0, 500) &&
+        isValidStringList(data.galleryImages, 12) &&
+        isValidMapList(data.screenshots, 12) &&
+        isBoundedString(data.liveUrl, 0, 500) &&
+        data.liveDemoPublic is bool &&
+        isBoundedString(data.adminDemoUrl, 0, 500) &&
+        data.adminDemoPublic is bool &&
+        isBoundedString(data.adminDemoNote, 0, 300) &&
+        isBoundedString(data.githubUrl, 0, 500) &&
+        data.technicalDetails is map &&
+        isValidMapList(data.features, 12) &&
+        data.story is map &&
+        (data.status in ['In Development', 'Completed', 'Archived']) &&
+        data.featured is bool &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+        data.visible is bool &&
+        data.published is bool &&
+        isBoundedString(data.updatedBy, 1, 128) &&
+        data.updatedBy == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'senderName', 'senderEmail', 'subject', 'serviceInterest', 'stage',
+          'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'senderName', 'senderEmail', 'subject', 'serviceInterest', 'stage',
+          'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.senderName, 1, 120) &&
+        isValidEmail(data.senderEmail) &&
+        isBoundedString(data.subject, 1, 180) &&
+        isBoundedString(data.serviceInterest, 0, 120) &&
+        isBoundedString(data.stage, 0, 120) &&
+        isBoundedString(data.message, 5, 4000) &&
+        (data.status in ['unread', 'read', 'archived']) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll([
+          'name', 'storageKey', 'url', 'mimeType', 'sizeBytes',
+          'width', 'height', 'uploadedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'storageKey', 'url', 'mimeType', 'sizeBytes',
+          'width', 'height', 'uploadedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.name, 1, 160) &&
+        isBoundedString(data.storageKey, 1, 160) &&
+        data.storageKey.matches('^[a-zA-Z0-9_\\-\\.]+$') &&
+        isBoundedString(data.url, 1, 500) &&
+        (data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/x-icon']) &&
+        data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 5242880 &&
+        data.width is int && data.width >= 0 && data.width <= 10000 &&
+        data.height is int && data.height >= 0 && data.height <= 10000 &&
+        isBoundedString(data.uploadedBy, 1, 128) &&
+        data.uploadedBy == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'actorUid', 'actorEmail', 'action', 'entityType', 'entityLabel', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actorUid', 'actorEmail', 'action', 'entityType', 'entityLabel', 'createdAt'
+        ]) &&
+        isBoundedString(data.actorUid, 1, 128) &&
+        data.actorUid == request.auth.uid &&
+        isBoundedString(data.actorEmail, 1, 200) &&
+        isBoundedString(data.action, 1, 80) &&
+        isBoundedString(data.entityType, 1, 60) &&
+        isBoundedString(data.entityLabel, 1, 180) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    // ── Collection Match Blocks ────────────────────────────────────────────
+
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+
+    match /portfolio/{stateId} {
+      // Public visitors may ONLY fetch the 'published' document; 'draft' is strictly admin-only.
+      allow get: if (stateId == 'published') || (stateId == 'draft' && isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        (stateId == 'published' || stateId == 'draft') &&
+        isValidPortfolioDocument(incoming(), stateId) &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        (stateId == 'published' || stateId == 'draft') &&
+        isValidPortfolioDocument(incoming(), stateId) &&
+        incoming().stateKey == existing().stateKey &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'personalInfo', 'hero', 'about', 'workingApproach',
+          'skills', 'services', 'contactInfo', 'settings', 'updatedBy', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      // Public visitors can ONLY read published and visible projects.
+      allow get: if isValidId(projectId) && (
+        (existing().published == true && existing().visible == true) ||
+        isAdmin()
+      );
+      allow list: if (resource.data.published == true && resource.data.visible == true) || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProjectItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProjectItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'category', 'filterKey', 'shortDescription',
+          'fullDescription', 'technologies', 'focusAreas', 'thumbnailImage',
+          'coverImage', 'galleryImages', 'screenshots', 'liveUrl',
+          'liveDemoPublic', 'adminDemoUrl', 'adminDemoPublic', 'adminDemoNote',
+          'githubUrl', 'technicalDetails', 'features', 'story', 'status',
+          'featured', 'displayOrder', 'visible', 'published', 'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(projectId) && isVerifiedUser() && isAdmin();
+    }
+
+    match /draftProjects/{projectId} {
+      allow get: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProjectItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProjectItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'category', 'filterKey', 'shortDescription',
+          'fullDescription', 'technologies', 'focusAreas', 'thumbnailImage',
+          'coverImage', 'galleryImages', 'screenshots', 'liveUrl',
+          'liveDemoPublic', 'adminDemoUrl', 'adminDemoPublic', 'adminDemoNote',
+          'githubUrl', 'technicalDetails', 'features', 'story', 'status',
+          'featured', 'displayOrder', 'visible', 'published', 'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+    }
+
+    match /contactMessages/{messageId} {
+      // Strict PII isolation: only verified admins can read, list, update, or delete messages.
+      allow get: if isVerifiedUser() && isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      // Public visitors may submit validated unread messages.
+      allow create: if isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().status == 'unread' &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().senderName == existing().senderName &&
+        incoming().senderEmail == existing().senderEmail &&
+        incoming().subject == existing().subject &&
+        incoming().serviceInterest == existing().serviceInterest &&
+        incoming().stage == existing().stage &&
+        incoming().message == existing().message &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(messageId) && isAdmin();
+    }
+
+    match /mediaAssets/{assetId} {
+      allow get: if isVerifiedUser() && isValidId(assetId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(assetId) &&
+        isValidMediaAsset(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(assetId) &&
+        isValidMediaAsset(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().storageKey == existing().storageKey &&
+        incoming().url == existing().url &&
+        incoming().mimeType == existing().mimeType &&
+        incoming().sizeBytes == existing().sizeBytes &&
+        incoming().uploadedBy == existing().uploadedBy &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(assetId) && isAdmin();
+    }
+
+    match /activityLogs/{logId} {
+      allow get: if isVerifiedUser() && isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidActivityLog(incoming()) &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(logId) && isAdmin();
+    }
+  }
+}

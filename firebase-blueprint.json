@@ -1,0 +1,432 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account linked by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified administrator email address."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the administrator who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "PortfolioDocument": {
+      "title": "PortfolioDocument",
+      "description": "Structured portfolio content document stored separately for published and draft states.",
+      "type": "object",
+      "properties": {
+        "stateKey": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Must match the document ID (published or draft)."
+        },
+        "personalInfo": {
+          "type": "object",
+          "description": "Full name, professional title, intro, location, availability, portrait, and optional resume URL."
+        },
+        "hero": {
+          "type": "object",
+          "description": "Hero greeting, heading, intro, supporting text, availability text, and portrait image."
+        },
+        "about": {
+          "type": "object",
+          "description": "About section label, heading, bio paragraphs, philosophy, and supporting text."
+        },
+        "workingApproach": {
+          "type": "object",
+          "description": "Working approach heading and ordered list of approach stages."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Ordered list of skills across Frontend, Backend, Database, and Tools categories (max 80)."
+        },
+        "services": {
+          "type": "array",
+          "description": "Ordered list of offered services with visibility flags (max 20)."
+        },
+        "contactInfo": {
+          "type": "object",
+          "description": "Configured email, GitHub, LinkedIn, and additional social links."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Site metadata, SEO settings, favicon, OG image, footer, copyright, and section visibility toggles."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who last updated this state."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "stateKey",
+        "personalInfo",
+        "hero",
+        "about",
+        "workingApproach",
+        "skills",
+        "services",
+        "contactInfo",
+        "settings",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Portfolio project entry stored in published projects and admin-only draftProjects collections.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "filterKey": {
+          "type": "string",
+          "enum": ["saas", "ecommerce", "web", "other"]
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "fullDescription": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "technologies": {
+          "type": "array",
+          "description": "List of technology names (max 20)."
+        },
+        "focusAreas": {
+          "type": "array",
+          "description": "List of project highlights (max 10)."
+        },
+        "thumbnailImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Optional list of gallery image URLs (max 12)."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Structured screenshot gallery items with URL, caption, and alt text (max 12)."
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "liveDemoPublic": {
+          "type": "boolean"
+        },
+        "adminDemoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "adminDemoPublic": {
+          "type": "boolean"
+        },
+        "adminDemoNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "technicalDetails": {
+          "type": "object",
+          "description": "Technical breakdown across frontend, backend, database, authentication, and additional tools."
+        },
+        "features": {
+          "type": "array",
+          "description": "Structured list of project features with title, description, and optional screenshot (max 12)."
+        },
+        "story": {
+          "type": "object",
+          "description": "Structured project narrative including problem statement, objectives, process, technical decisions, and challenges."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["In Development", "Completed", "Archived"]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "category",
+        "filterKey",
+        "shortDescription",
+        "fullDescription",
+        "technologies",
+        "focusAreas",
+        "thumbnailImage",
+        "coverImage",
+        "galleryImages",
+        "screenshots",
+        "liveUrl",
+        "liveDemoPublic",
+        "adminDemoUrl",
+        "adminDemoPublic",
+        "adminDemoNote",
+        "githubUrl",
+        "technicalDetails",
+        "features",
+        "story",
+        "status",
+        "featured",
+        "displayOrder",
+        "visible",
+        "published",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor inquiry submitted via the public portfolio contact form.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "senderEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "serviceInterest": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "stage": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderName",
+        "senderEmail",
+        "subject",
+        "serviceInterest",
+        "stage",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Uploaded media metadata record for the admin media library.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "storageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-\\.]+$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp", "image/gif", "image/x-icon"]
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "uploadedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "storageKey",
+        "url",
+        "mimeType",
+        "sizeBytes",
+        "width",
+        "height",
+        "uploadedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "entityType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "entityLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorEmail", "action", "entityType", "entityLabel", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry; writable and readable only by verified admins."
+    },
+    "/portfolio/{stateId}": {
+      "schema": { "$ref": "#/entities/PortfolioDocument" },
+      "description": "Portfolio content documents strictly for 'published' (public get) and 'draft' (admin-only)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Live portfolio projects; public visitors may only read documents with published == true and visible == true."
+    },
+    "/draftProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Admin-only draft copies of projects edited before publishing."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form submissions; public create-only with strict validation; admin-only read/update/delete."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Admin media library metadata records; strictly admin-only."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Admin activity log; strictly admin-only, immutable after create."
+    }
+  }
+}

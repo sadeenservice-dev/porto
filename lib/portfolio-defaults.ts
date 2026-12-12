@@ -98,7 +98,13 @@ export function createDefaultPortfolioDocument(
       email: 'sadeenservice@gmail.com',
       githubUrl: 'https://github.com/sadeenservice-dev',
       linkedinUrl: '',
-      otherLinks: [],
+      otherLinks: [
+        {
+          id: 'whatsapp',
+          label: 'WhatsApp',
+          url: 'https://wa.me/201033379994',
+        },
+      ],
     },
     settings: {
       siteTitle: 'Eslam Eldeep — Full-Stack Developer & SaaS Builder',
@@ -462,10 +468,17 @@ export function createDefaultProjects(): CmsProjectItem[] {
       fullDescription: extra?.fullDescription ?? project.description,
       technologies: project.technologies ? [...project.technologies] : [],
       focusAreas: [...project.focusAreas],
-      thumbnailImage: '',
-      coverImage: '',
+      thumbnailImage: `/assets/projects/${project.id}.png`,
+      coverImage: `/assets/projects/${project.id}.png`,
       galleryImages: [],
-      screenshots: [],
+      screenshots: [
+        {
+          id: `${project.id}-shot-1`,
+          url: `/assets/projects/${project.id}.png`,
+          caption: `${project.name} — live site`,
+          alt: `Screenshot of the ${project.name} live site`,
+        },
+      ],
       liveUrl: project.liveUrl ?? '',
       liveDemoPublic: Boolean(project.liveUrl),
       adminDemoUrl: '',

@@ -58,6 +58,7 @@ export const ABOUT_CONTENT = {
   paragraphs: [
     "I'm Eslam, a Full-Stack Developer and SaaS Builder. I enjoy turning ideas into real products, figuring out how things should work, and building them from the ground up.",
     "I care about the little details just as much as the bigger picture. For me, good development isn't just about writing code. It's about making something people actually enjoy using.",
+    "I build with AI in the loop, which is how one developer ships products at this size. Every line that goes out is one I have read, tested and can explain, so the speed shows up in the product, not in the handover.",
   ],
   philosophy:
     'I like building things that solve real problems. I care about how a product works, how it feels to use, and how everything fits together.',

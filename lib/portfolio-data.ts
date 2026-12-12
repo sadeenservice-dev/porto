@@ -1,4 +1,4 @@
-export type ProjectFilterKey = 'all' | 'saas' | 'ecommerce';
+export type ProjectFilterKey = 'all' | 'saas' | 'ecommerce' | 'web' | 'other';
 
 export interface PortfolioProject {
   id: string;
@@ -8,7 +8,9 @@ export interface PortfolioProject {
   filterKey: Exclude<ProjectFilterKey, 'all'>;
   description: string;
   technologies?: string[];
-  status?: 'In Development';
+  status?: 'In Development' | 'Completed';
+  liveUrl?: string;
+  githubUrl?: string;
   focusAreas: string[];
 }
 
@@ -69,42 +71,68 @@ export const PROJECTS: readonly PortfolioProject[] = [
     category: 'SaaS / Full-Stack Development',
     filterKey: 'saas',
     description:
-      "A platform I'm building to help people organize their goals, plans, and everyday lives in a way that actually works for them.",
-    technologies: ['Next.js', 'TypeScript', 'Supabase'],
-    focusAreas: [
-      'Keeps goals, plans, and daily routines together in one place',
-      'Built to fit around real everyday schedules',
-      'Powered by Next.js, TypeScript, and Supabase',
-    ],
-  },
-  {
-    id: 'ecommerce-website',
-    index: '02',
-    name: 'E-commerce Website',
-    category: 'E-commerce / Web Development',
-    filterKey: 'ecommerce',
-    description:
-      'An online shopping project focused on a smooth and simple shopping experience.',
+      'A planning workspace that turns a long-term goal into small steps for today and shows progress across the year. Live in production with real accounts, a database and an AI assistant.',
+    technologies: ['Next.js', 'TypeScript', 'Supabase', 'Clerk'],
     status: 'In Development',
+    liveUrl: 'https://luma-luma-be42.vercel.app',
     focusAreas: [
-      'Clean product browsing without clutter',
-      'Simple cart and checkout experience',
-      'Currently in development',
+      'Turns each goal into daily steps instead of a separate backlog',
+      'Email and Google sign-in, with every account seeing only its own data',
+      'An assistant that works on the plan inside the app',
     ],
   },
   {
-    id: 'saas-management-system',
-    index: '03',
-    name: 'SaaS / Management System',
-    category: 'SaaS / Management System',
+    id: 'alba-coffee',
+    index: '02',
+    name: 'Alba Coffee',
+    category: 'Café Operations / Four Surfaces',
     filterKey: 'saas',
     description:
-      "A management platform I'm working on to make everyday workflows easier to handle.",
-    status: 'In Development',
+      'A café system in four connected surfaces: cashier POS, barista display, guest QR ordering and manager admin, all reading and writing one shared store.',
+    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
+    status: 'Completed',
+    liveUrl: 'https://caffe-gamma.vercel.app',
+    githubUrl: 'https://github.com/sadeenservice-dev/caffe',
     focusAreas: [
-      'Organizes daily tasks and operations clearly',
-      'Keeps recurring workflows simple to follow',
-      'Currently in development',
+      'One order visible on all four surfaces without re-entry',
+      'Guest QR orders merge into the table\'s open check',
+      'Ingredient depletion, waste logging and shift cash reconciliation',
+    ],
+  },
+  {
+    id: 'orbia-store',
+    index: '03',
+    name: 'ORBIA',
+    category: 'E-commerce / Full-Stack',
+    filterKey: 'ecommerce',
+    description:
+      'A concept headphone storefront with the commerce backend behind it: catalog, variants, cart, checkout, orders, and a one-click demo admin sandbox.',
+    technologies: ['React', 'TypeScript', 'Express', 'Prisma', 'PostgreSQL'],
+    status: 'Completed',
+    liveUrl: 'https://store-two-rose.vercel.app',
+    githubUrl: 'https://github.com/sadeenservice-dev/store',
+    focusAreas: [
+      'Multi-tenant data model, so every demo sandbox is isolated',
+      'Integer-cent pricing, stock reservation and idempotent webhooks',
+      'A demo admin a visitor can open without signing up',
+    ],
+  },
+  {
+    id: 'luma-web',
+    index: '04',
+    name: 'Luma Web',
+    category: 'Marketing Site / Frontend',
+    filterKey: 'web',
+    description:
+      'The public landing page for Luma: hero, product mockup, year-in-view feature sections, an investor section with unit economics, and an FAQ.',
+    technologies: ['HTML', 'CSS', 'JavaScript', 'Vite'],
+    status: 'Completed',
+    liveUrl: 'https://luma-web-steel.vercel.app',
+    githubUrl: 'https://github.com/sadeenservice-dev/luma-web',
+    focusAreas: [
+      'Hand-written CSS design system, no UI framework',
+      'Investor numbers and product pitch on the same page',
+      'Reads cleanly from 390px up, with reduced-motion support',
     ],
   },
 ];

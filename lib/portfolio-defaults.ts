@@ -95,8 +95,8 @@ export function createDefaultPortfolioDocument(
       visible: true,
     })),
     contactInfo: {
-      email: '',
-      githubUrl: '',
+      email: 'sadeenservice@gmail.com',
+      githubUrl: 'https://github.com/sadeenservice-dev',
       linkedinUrl: '',
       otherLinks: [],
     },
@@ -136,221 +136,316 @@ export function createDefaultProjects(): CmsProjectItem[] {
   > = {
     luma: {
       fullDescription:
-        "Luma is a personal organization platform I'm building to bring goals, plans, and daily routines into one calm, practical workspace. Instead of splitting tasks, long-term goals, and everyday schedules across disconnected apps, Luma keeps everything connected so people can actually follow through.",
+        'Luma is a personal planning workspace I am building: it takes a long-term goal, breaks it into steps small enough to finish today, and shows progress across weeks and months so slow drift is visible early. It is a full-stack product rather than a prototype: real accounts, a relational database, an assistant, and a deployment with health checks.',
       technicalDetails: {
         frontend: {
-          technologies: ['Next.js', 'TypeScript', 'React', 'Tailwind CSS'],
+          technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
           details:
-            'Built with the Next.js App Router and modular React components focused on fast navigation, clear daily views, and responsive layouts across desktop and mobile.',
+            'Next.js App Router with separate routes for today, plans, goals, the dashboard and the assistant, built from modular React components and one shared design system.',
         },
         backend: {
-          technologies: ['Next.js API Routes', 'TypeScript'],
+          technologies: ['Next.js Route Handlers', 'TypeScript'],
           details:
-            'Server-side handlers and validation keep goal progress, recurring routines, and user settings reliable and consistent.',
+            'Server-side handlers for plans, goals and account data, plus webhook endpoints for Clerk and Resend that verify their signatures before accepting a request.',
         },
         database: {
           technologies: ['Supabase', 'PostgreSQL'],
           details:
-            'Relational data model connecting user goals, milestones, daily plans, and routines with row-level access boundaries.',
+            'Relational model for users, goals, plans and daily steps, with row-level security so an account only ever reads its own rows.',
         },
         authentication: {
-          technologies: ['Supabase Auth'],
+          technologies: ['Clerk'],
           details:
-            'Per-user authentication so each person manages their own private goals and schedules.',
+            'Hosted sign-in with email and Google, server-side session checks, and webhook-driven user sync into the database.',
         },
         additionalTools: {
-          technologies: ['Git', 'GitHub'],
+          technologies: ['Gemini API', 'Resend', 'Vercel', 'Git'],
           details:
-            'Structured version control and iterative releases as core features are refined.',
+            'Gemini for the in-app assistant, Resend for transactional email, and Vercel for deployment and health checks.',
         },
       },
       features: [
         {
           id: 'luma-feat-1',
-          title: 'Unified Goals & Daily Planning',
+          title: 'A daily view you can finish',
           description:
-            'Connects long-term goals directly to daily actions so users always see what matters today.',
+            'Today shows only the steps that belong to today, so the plan stays an action list instead of a backlog.',
           imageUrl: '',
         },
         {
           id: 'luma-feat-2',
-          title: 'Flexible Everyday Routines',
+          title: 'Goals broken into steps',
           description:
-            'Adapts to real schedules rather than forcing rigid checklists that break after a busy day.',
+            'Every goal carries its own steps and progress, so a long-term outcome always has a concrete next action.',
           imageUrl: '',
         },
         {
           id: 'luma-feat-3',
-          title: 'Clean, Distraction-Free Interface',
+          title: 'Progress over the year',
           description:
-            'Designed to feel lightweight and straightforward so planning takes minutes instead of feeling like extra work.',
+            'Weeks and months are visible together, which makes a goal that has quietly stalled show up before it is too late.',
+          imageUrl: '',
+        },
+        {
+          id: 'luma-feat-4',
+          title: 'An assistant inside the plan',
+          description:
+            'Gemini answers against the user\'s own plans, so help arrives in the same place the work lives.',
           imageUrl: '',
         },
       ],
       story: {
         whatItIs:
-          'A web platform for organizing personal goals, weekly plans, and everyday routines in one place.',
+          'A web app for setting goals, planning them, and following through day by day.',
         whyBuilt:
-          'Most productivity apps either feel too basic to handle real goals or too complicated to use every day. I wanted to build something practical that fits real routines.',
+          'My long-term goals lived in notes while my daily work lived in a task list, so nothing connected the two. I built Luma so the plan and today sit on the same screen.',
         problemStatement:
-          'People often keep long-term goals in notes, tasks in a to-do app, and routines in a calendar, making it hard to see how daily work connects to bigger plans.',
+          'Planning tools either stay too abstract to act on or turn into an endless backlog that never says whether you are actually moving toward the goal.',
         targetUsers:
-          'Individuals, builders, and busy professionals looking for a simple system to stay organized without complex setup.',
+          'Individuals and independent builders who hold a few real goals and want daily progress without running a complicated system.',
         objectives:
-          'Make planning fast, keep the interface calm and clear, and build a reliable full-stack foundation ready to grow with real user feedback.',
+          'Make the daily view small enough to finish, keep goal progress visible, and ship a real product with accounts, data and deployment instead of a demo.',
         howItWorks:
-          'Users define their key goals, break them into practical steps, and organize their day from a single focused view.',
+          'A user signs in, sets a goal, breaks it into steps, and the app shows today\'s steps alongside progress across the weeks and months.',
         developmentProcess:
-          'Started by mapping real daily planning habits, designing the core data structure around goals and routines, and iteratively building the interface and backend together.',
+          'Built iteratively in Next.js: data model and authentication first, then the daily view, plans and goals, and finally the assistant and email flows.',
         technicalDecisions:
-          'Chose Next.js and TypeScript for end-to-end type safety paired with Supabase and PostgreSQL for structured relational data and straightforward auth.',
+          'Next.js App Router for server-rendered pages, Supabase and PostgreSQL for relational data with row-level security, and Clerk for authentication so account handling did not have to be written from scratch.',
         challengesAndSolutions:
-          'Balancing flexibility with simplicity is tricky in planning tools. I kept the core flows opinionated and uncluttered so adding or adjusting a plan takes just a few seconds.',
+          'Keeping the daily view calm while the data underneath stays relational was the hard part. Queries are narrow and the UI is one column of today\'s steps, so the page stays fast as the plan grows.',
       },
     },
-    'ecommerce-website': {
+    'alba-coffee': {
       fullDescription:
-        'An online shopping project focused on making product discovery, cart management, and checkout clean and straightforward. The priority is fast page loads, clear product presentation, and removing the clutter that usually slows shoppers down.',
+        'Alba Coffee is a café operations system built as four connected surfaces: a cashier POS, a barista kitchen display, guest QR ordering, and a manager admin. All four read and write one deterministic store, so an order taken at the counter appears on the barista queue, a guest adding to an open table merges into the same check, and stock and shift cash stay consistent across every surface.',
       technicalDetails: {
         frontend: {
-          technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+          technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
           details:
-            'Responsive storefront layout built around clean product grids, quick filtering, and clear cart feedback on both desktop and mobile.',
+            'Four surface shells sharing one component library and a warm, low-contrast design system, each with its own routes for the counter, the bar, the guest phone and the back office.',
         },
         backend: {
-          technologies: ['Node.js', 'REST APIs'],
+          technologies: ['TypeScript', 'Express', 'Command/Event store'],
           details:
-            'Structured endpoints for catalog browsing, cart state, and order flow validation.',
+            'Ninety-three typed store commands emit fifty-five domain events over one event bus, with a simulated clock so a whole trading day can be replayed deterministically.',
         },
         database: {
-          technologies: ['PostgreSQL'],
+          technologies: ['In-memory deterministic store'],
           details:
-            'Relational catalog structure for products, categories, variants, and customer orders.',
+            'Forty typed entities (orders, tickets, recipes, ingredients, stock movements, shifts) in a single store, with stock deducted idempotently when an order is sent to the stations.',
+        },
+        authentication: {
+          technologies: ['Role-separated surfaces'],
+          details:
+            'Surfaces are split by role rather than by login, so any door (cashier, barista, manager, guest) can be opened directly, which is how a demo of a counter, a bar and an office should behave.',
+        },
+        additionalTools: {
+          technologies: ['Vitest', 'axe-core', 'Gemini API'],
+          details:
+            'Twenty-four automated tests over pricing, stock and order transitions, an accessibility pass with axe-core, and an "Explain this site" annotation on every meaningful component.',
+        },
+      },
+      features: [
+        {
+          id: 'alba-feat-1',
+          title: 'One order, four views',
+          description:
+            'A counter order lands on the barista queue, updates the guest status screen and counts toward shift totals without anyone re-entering it.',
+          imageUrl: '',
+        },
+        {
+          id: 'alba-feat-2',
+          title: 'Table checks that merge',
+          description:
+            'When a guest orders by QR on a table that already has an open check, the new lines join that check instead of creating a second bill.',
+          imageUrl: '',
+        },
+        {
+          id: 'alba-feat-3',
+          title: 'Stock and waste tracking',
+          description:
+            'Recipes deplete ingredients as orders are sent, and a remake logs waste and recomputes what is still available.',
+          imageUrl: '',
+        },
+        {
+          id: 'alba-feat-4',
+          title: 'Shift reconciliation',
+          description:
+            'A drawer opens and closes with denomination counting, expected cash, and a neutral note when the count does not match.',
+          imageUrl: '',
+        },
+      ],
+      story: {
+        whatItIs:
+          'A four-surface café system covering the counter, the barista bar, guest QR ordering and the manager back office.',
+        whyBuilt:
+          'Most café demos show one screen. I wanted to build the part that is actually hard: the same order staying correct across four screens, stock and cash at once.',
+        problemStatement:
+          'When the counter, the bar and the books run on separate tools, the same order is typed twice, stock drifts, and nobody can say where the day\'s cash went.',
+        targetUsers:
+          'Independent coffee shops that want one system for the counter, the bar and the books, and anyone reviewing how I model an operational domain.',
+        objectives:
+          'Keep one order consistent across four surfaces, make stock and waste visible as they happen, and let a reviewer open any surface without an account.',
+        howItWorks:
+          'A cashier takes an order, the barista sees the ticket and bumps it, the guest follows status on their phone, and the manager watches stock and closes the shift against the day\'s takings.',
+        developmentProcess:
+          'Built phase by phase: the domain model and event bus first, then the POS, the barista display, guest QR ordering, and finally the manager admin and the tour that ties them together.',
+        technicalDecisions:
+          'One deterministic store with typed commands and domain events, rather than four apps sharing a database, so every surface sees the same state and a demo can replay a full day.',
+        challengesAndSolutions:
+          'Stock going negative during a rush was the recurring bug: ingredient deduction moved into the send-to-stations command and became idempotent, with tests that race two orders for the last of an ingredient.',
+      },
+    },
+    'orbia-store': {
+      fullDescription:
+        'ORBIA is a concept headphone storefront paired with a multi-tenant commerce backend. The storefront is editorial: four finishes, live product previews, spec panels and a short cart. Behind it, an Express API serves a Prisma and PostgreSQL schema in which every catalog row, cart, order and customer belongs to a tenant, so the same code can hand a visitor an isolated copy of the store to run as an admin.',
+      technicalDetails: {
+        frontend: {
+          technologies: ['React', 'TypeScript', 'Tailwind CSS'],
+          details:
+            'Editorial storefront with finish previews, spec panels, cart and checkout, where every meaningful component carries an "Explain this site" annotation.',
+        },
+        backend: {
+          technologies: ['Express', 'REST APIs', 'TypeScript'],
+          details:
+            'REST routes for catalog, cart, checkout, orders and admin, with startup environment validation, signed guest cart cookies and idempotent webhook handling.',
+        },
+        database: {
+          technologies: ['Prisma', 'PostgreSQL', 'SQLite'],
+          details:
+            'Multi-tenant schema for products, variants, carts, orders and customers, with money stored as integer cents and composite unique keys scoped per tenant.',
+        },
+        authentication: {
+          technologies: ['Salted scrypt sessions'],
+          details:
+            'Session-based accounts for customers and demo admins, with separate customer, demo_admin and admin roles.',
+        },
+        additionalTools: {
+          technologies: ['Vitest', 'Playwright', 'Dockerfile'],
+          details:
+            'Unit and HTTP integration tests for pricing, stock races, cart merge, tenant isolation and webhook idempotency, plus an end-to-end checkout flow.',
+        },
+      },
+      features: [
+        {
+          id: 'orbia-feat-1',
+          title: 'Multi-tenant from the schema up',
+          description:
+            'Every row that holds visitor-editable state carries a tenant id, so one demo sandbox can never read another tenant\'s data.',
+          imageUrl: '',
+        },
+        {
+          id: 'orbia-feat-2',
+          title: 'A demo admin in one click',
+          description:
+            'A visitor gets an isolated copy of the store with its own catalog and orders, then can open the admin screens and change things safely.',
+          imageUrl: '',
+        },
+        {
+          id: 'orbia-feat-3',
+          title: 'Stock that holds under a race',
+          description:
+            'Variant stock and reserved stock move in the same transaction as the order, so the last unit cannot be sold twice.',
+          imageUrl: '',
+        },
+        {
+          id: 'orbia-feat-4',
+          title: 'Explanations built in',
+          description:
+            'Pressing E on any component shows what it does and which backend boundary it calls, which is how the store doubles as an engineering showcase.',
+          imageUrl: '',
+        },
+      ],
+      story: {
+        whatItIs:
+          'A concept storefront for wireless headphones, plus the multi-tenant commerce API behind it.',
+        whyBuilt:
+          'I wanted to build the part store demos usually skip: tenancy, stock integrity and an admin a visitor can actually touch.',
+        problemStatement:
+          'Storefront demos stop at the product grid, while the things a real shop needs (stock, isolation between tenants, order state) are exactly what is missing.',
+        targetUsers:
+          'Small brands and agencies that need a storefront with a real backend, and reviewers who want to see how I model commerce data.',
+        objectives:
+          'Ship a complete browse-to-order flow, keep tenant data isolated, and make the admin reviewable without a login.',
+        howItWorks:
+          'A visitor browses the catalog, picks a finish, adds to cart and checks out against a simulated payment; a demo admin can then inspect the order and the stock it consumed.',
+        developmentProcess:
+          'Started with the schema and money as integer cents, then the REST routes, then the storefront, then the admin sandbox and the test suite.',
+        technicalDecisions:
+          'Prisma with PostgreSQL for the real database and built-in SQLite for zero-setup local runs, integer cents everywhere, and per-tenant composite unique keys instead of a separate schema per tenant.',
+        challengesAndSolutions:
+          'Two shoppers buying the last unit at once was the interesting bug: reservation moved inside the order transaction, and a test now races both requests to prove one fails cleanly.',
+      },
+    },
+    'luma-web': {
+      fullDescription:
+        'Luma Web is the public landing page for Luma. It is one self-contained HTML page with hand-written CSS and a small script: a hero, a phone mockup, a year-in-view feature section, core features, a testimonial, an investor section with unit economics and a competitive table, and an FAQ. No UI framework, no component library, and no build step beyond Vite.',
+      technicalDetails: {
+        frontend: {
+          technologies: ['HTML', 'CSS', 'JavaScript'],
+          details:
+            'One page with a tokenised CSS design system (colors, type scale, spacing, radii, motion curves) written by hand, responsive from 390px up.',
+        },
+        backend: {
+          technologies: [],
+          details:
+            'Static page. The only script is a small block that sets the investor contact link and enables entry animations when motion is allowed.',
+        },
+        database: {
+          technologies: [],
+          details: 'No data layer: every number on the page is written into the markup.',
         },
         authentication: {
           technologies: [],
-          details: '',
+          details: 'No accounts. Product sign-in lives in the Luma app itself.',
         },
         additionalTools: {
-          technologies: ['Git', 'GitHub'],
-          details: '',
+          technologies: ['Vite', 'Vercel'],
+          details:
+            'Built with Vite and deployed on Vercel, with a reduced-motion path that skips the animations entirely.',
         },
       },
       features: [
         {
-          id: 'ecom-feat-1',
-          title: 'Clutter-Free Product Browsing',
+          id: 'lumaweb-feat-1',
+          title: 'A hand-written design system',
           description:
-            'Clean category filtering and clear product cards that keep pricing, imagery, and options easy to scan.',
+            'Colors, type scale, spacing and motion live as CSS tokens at the top of the file, so the whole page can be restyled from one block.',
           imageUrl: '',
         },
         {
-          id: 'ecom-feat-2',
-          title: 'Straightforward Cart & Checkout',
+          id: 'lumaweb-feat-2',
+          title: 'The year view, drawn in CSS',
           description:
-            'Smooth quantity updates, transparent order totals, and a focused checkout flow with minimal friction.',
+            'The twelve-month progress section is built from markup and CSS rather than shipped as a screenshot, so it stays sharp on any screen.',
           imageUrl: '',
         },
         {
-          id: 'ecom-feat-3',
-          title: 'Mobile-First Storefront Experience',
+          id: 'lumaweb-feat-3',
+          title: 'Investor numbers on the page',
           description:
-            'Designed so browsing products and completing an order feels just as comfortable on a phone as on desktop.',
+            'Unit economics and a competitive table sit next to the product pitch, so a reader does not need a deck to see the business case.',
           imageUrl: '',
         },
       ],
       story: {
-        whatItIs:
-          'A full-stack e-commerce web application designed for clean browsing and reliable order flows.',
+        whatItIs: 'The marketing site for Luma, aimed at people who want a calmer way to plan their goals.',
         whyBuilt:
-          'Many online stores overload shoppers with popups and confusing navigation. This project focuses on clarity, speed, and trust from the homepage to checkout.',
+          'Luma needed a page that could be sent to a prospective user or an investor without a meeting first.',
         problemStatement:
-          'Slow product pages and cluttered checkout steps cause shoppers to abandon carts even when they want the product.',
+          'A planning product has to explain itself in a few seconds, on a phone, without a video or a signup.',
         targetUsers:
-          'Online shoppers and small brands looking for a clean, modern storefront experience.',
+          'Prospective Luma users and investors reading about the product for the first time.',
         objectives:
-          'Deliver fast product browsing, clear cart interactions, and a maintainable full-stack architecture.',
+          'Explain the product in one screen, show the year view, and give investors the numbers on the same page.',
         howItWorks:
-          'Visitors browse or filter the catalog, inspect product details, add items to their cart, and move cleanly through checkout.',
+          'One page read top to bottom: hero, product mockup, feature sections, testimonial, investor section, FAQ, and a contact call to action.',
         developmentProcess:
-          'Designing the storefront user journey first, then building the product catalog data model, cart interactions, and responsive storefront pages.',
+          'Written as a single HTML file first so copy and layout could move quickly, then wired into a Vite build for deployment.',
         technicalDecisions:
-          'Using TypeScript across the frontend and API layer keeps product pricing, cart calculations, and order states predictable.',
+          'Kept it framework-free: the page holds no client state, so React would have added weight without a benefit.',
         challengesAndSolutions:
-          'Keeping product browsing responsive while handling variants and cart state cleanly required clear state separation between catalog data and active cart items.',
-      },
-    },
-    'saas-management-system': {
-      fullDescription:
-        "A SaaS management platform I'm building to help teams keep everyday tasks, recurring workflows, and operations organized in one structured place. Built around practical daily usage instead of bloated dashboards.",
-      technicalDetails: {
-        frontend: {
-          technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
-          details:
-            'Structured dashboard workspace with clean tables, clear status indicators, and responsive navigation.',
-        },
-        backend: {
-          technologies: ['Node.js', 'TypeScript', 'REST APIs'],
-          details:
-            'Role-aware API layer handling operational records, workflow status updates, and validation.',
-        },
-        database: {
-          technologies: ['PostgreSQL', 'Supabase'],
-          details:
-            'Normalized workspace schema organizing accounts, recurring tasks, team workflows, and activity history.',
-        },
-        authentication: {
-          technologies: ['Clerk'],
-          details:
-            'Workspace user accounts and role-based access boundaries.',
-        },
-        additionalTools: {
-          technologies: ['Git', 'GitHub'],
-          details: '',
-        },
-      },
-      features: [
-        {
-          id: 'mgmt-feat-1',
-          title: 'Clear Daily Operations View',
-          description:
-            'Brings active tasks, statuses, and priorities into a single readable workspace.',
-          imageUrl: '',
-        },
-        {
-          id: 'mgmt-feat-2',
-          title: 'Repeatable Workflow Tracking',
-          description:
-            'Makes recurring operational checklists easy to follow so important steps are not missed.',
-          imageUrl: '',
-        },
-        {
-          id: 'mgmt-feat-3',
-          title: 'Role-Structured Workspace',
-          description:
-            'Separates everyday operational views from administrative configuration cleanly.',
-          imageUrl: '',
-        },
-      ],
-      story: {
-        whatItIs:
-          'A web-based management system for organizing daily tasks, recurring processes, and team operations.',
-        whyBuilt:
-          'Small teams often rely on scattered spreadsheets and chat threads to run day-to-day operations. I wanted to build a cleaner, dedicated workspace for recurring work.',
-        problemStatement:
-          'When tasks and status updates live across spreadsheets and messages, teams lose track of what is done and what needs attention next.',
-        targetUsers:
-          'Small teams, operators, and founders managing recurring client or internal workflows.',
-        objectives:
-          'Make everyday operations easy to follow, reduce manual tracking overhead, and keep the system fast and predictable.',
-        howItWorks:
-          'Team members open their workspace, check active tasks and workflow stages, update progress, and keep records aligned in one place.',
-        developmentProcess:
-          'Focusing first on core workflow clarity and data modeling before expanding into deeper reporting and workspace management tools.',
-        technicalDecisions:
-          'Paired a relational PostgreSQL schema with typed API endpoints and role-scoped auth so team data stays organized and isolated.',
-        challengesAndSolutions:
-          'Designing operational screens that hold enough detail without feeling crowded required careful visual hierarchy and clear status groupings.',
+          'Making the page read well at 390px without a framework meant writing the layout mobile-first with a small set of breakpoints rather than a grid system.',
       },
     },
   };
@@ -367,16 +462,23 @@ export function createDefaultProjects(): CmsProjectItem[] {
       fullDescription: extra?.fullDescription ?? project.description,
       technologies: project.technologies ? [...project.technologies] : [],
       focusAreas: [...project.focusAreas],
-      thumbnailImage: '',
-      coverImage: '',
+      thumbnailImage: `/assets/projects/${project.id}.png`,
+      coverImage: `/assets/projects/${project.id}.png`,
       galleryImages: [],
-      screenshots: [],
-      liveUrl: '',
-      liveDemoPublic: false,
+      screenshots: [
+        {
+          id: `${project.id}-shot-1`,
+          url: `/assets/projects/${project.id}.png`,
+          caption: `${project.name} — live site`,
+          alt: `Screenshot of the ${project.name} live site`,
+        },
+      ],
+      liveUrl: project.liveUrl ?? '',
+      liveDemoPublic: Boolean(project.liveUrl),
       adminDemoUrl: '',
       adminDemoPublic: false,
       adminDemoNote: '',
-      githubUrl: '',
+      githubUrl: project.githubUrl ?? '',
       technicalDetails: extra?.technicalDetails ?? {
         frontend: { technologies: [], details: '' },
         backend: { technologies: [], details: '' },
@@ -396,10 +498,7 @@ export function createDefaultProjects(): CmsProjectItem[] {
         technicalDecisions: '',
         challengesAndSolutions: '',
       },
-      status:
-        project.status === 'In Development'
-          ? 'In Development'
-          : 'In Development',
+      status: project.status ?? 'In Development',
       featured: index === 0,
       displayOrder: index,
       visible: true,

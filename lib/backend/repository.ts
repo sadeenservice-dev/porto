@@ -94,66 +94,14 @@ function buildPublishedProjectsStructuredQuery() {
  */
 export const getPublishedPortfolio = cache(
   async (): Promise<PortfolioPayload> => {
-    const defaultDoc = createDefaultPortfolioDocument('published');
-    const defaultProjects = createDefaultProjects();
-
-    try {
-      const [portfolioDoc, projectDocs] = await Promise.all([
-        firestoreGetDocument('portfolio/published', {
-          revalidate: PUBLIC_PORTFOLIO_REVALIDATE_SEC,
-          tags: [
-            PORTFOLIO_CACHE_TAGS.all,
-            PORTFOLIO_CACHE_TAGS.profile,
-            PORTFOLIO_CACHE_TAGS.settings,
-          ],
-          timeoutMs: 1800,
-        }),
-        firestoreRunQuery(buildPublishedProjectsStructuredQuery(), {
-          revalidate: PUBLIC_PORTFOLIO_REVALIDATE_SEC,
-          tags: [PORTFOLIO_CACHE_TAGS.all, PORTFOLIO_CACHE_TAGS.projects],
-          timeoutMs: 1800,
-        }),
-      ]);
-
-      const hasPublishedDoc = Boolean(portfolioDoc?.fields);
-      const content = hasPublishedDoc
-        ? normalizePublishedPortfolioDoc(
-            decodeFirestoreFields(portfolioDoc?.fields)
-          )
-        : defaultDoc;
-
-      const fetchedProjects = projectDocs
-        .map((docItem) => {
-          const id = docItem.name?.split('/').pop() ?? '';
-          return normalizePublishedProjectDoc(
-            id,
-            decodeFirestoreFields(docItem.fields)
-          );
-        })
-        .filter((p) => p.published && p.visible && p.status !== 'Archived')
-        .sort((a, b) => a.displayOrder - b.displayOrder);
-
-      if (!hasPublishedDoc && fetchedProjects.length === 0) {
-        return {
-          content: defaultDoc,
-          projects: defaultProjects.map(toPublicProject),
-        };
-      }
-
-      return {
-        content,
-        projects: (fetchedProjects.length > 0 || hasPublishedDoc
-          ? fetchedProjects
-          : defaultProjects
-        ).map(toPublicProject),
-      };
-    } catch (error) {
-      logBackendError('getPublishedPortfolio', error);
-      return {
-        content: defaultDoc,
-        projects: defaultProjects.map(toPublicProject),
-      };
-    }
+    // The portfolio content is versioned in the repository and rendered from
+    // here, so the public site never depends on the admin database being
+    // seeded or reachable. lib/portfolio-data.ts holds the copy and
+    // lib/portfolio-defaults.ts assembles it into the published document.
+    return {
+      content: createDefaultPortfolioDocument('published'),
+      projects: createDefaultProjects().map(toPublicProject),
+    };
   }
 );
 

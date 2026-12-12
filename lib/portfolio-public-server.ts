@@ -271,90 +271,9 @@ async function fetchWithTimeout(
  * to public visitors.
  */
 export async function fetchPublishedPortfolioServer(): Promise<PortfolioPayload> {
-  const defaultDoc = createDefaultPortfolioDocument('published');
-  const defaultProjects = createDefaultProjects();
-
-  const { projectId, firestoreDatabaseId, apiKey } = firebaseConfig;
-  if (!projectId || !firestoreDatabaseId) {
-    return { content: defaultDoc, projects: defaultProjects };
-  }
-
-  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-    projectId
-  )}/databases/${encodeURIComponent(firestoreDatabaseId)}/documents`;
-  const keyParam = apiKey ? `?key=${encodeURIComponent(apiKey)}` : '';
-
-  const [docRes, projectsRes] = await Promise.all([
-    fetchWithTimeout(
-      `${baseUrl}/portfolio/published${keyParam}`,
-      { method: 'GET', next: { revalidate: 30 } },
-      1800
-    ),
-    fetchWithTimeout(
-      `${baseUrl}:runQuery${keyParam}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildPublishedProjectsQueryBody()),
-        next: { revalidate: 30 },
-      },
-      1800
-    ),
-  ]);
-
-  let hasPublishedDoc = false;
-  let content = defaultDoc;
-
-  if (docRes && docRes.ok) {
-    try {
-      const json = (await docRes.json()) as FirestoreRestDocument;
-      if (json.fields) {
-        hasPublishedDoc = true;
-        content = normalizePublishedPortfolioDoc(
-          decodeFirestoreFields(json.fields)
-        );
-      }
-    } catch {
-      // Keep default document on parse error
-    }
-  }
-
-  let projectsQuerySucceeded = false;
-  let fetchedProjects: CmsProjectItem[] = [];
-
-  if (projectsRes && projectsRes.ok) {
-    try {
-      const rows = (await projectsRes.json()) as FirestoreRunQueryRow[];
-      if (Array.isArray(rows)) {
-        projectsQuerySucceeded = true;
-        fetchedProjects = rows
-          .filter((row): row is { document: FirestoreRestDocument } =>
-            Boolean(row.document?.fields)
-          )
-          .map((row) => {
-            const id = row.document.name?.split('/').pop() ?? '';
-            return normalizePublishedProjectDoc(
-              id,
-              decodeFirestoreFields(row.document.fields)
-            );
-          })
-          .filter((p) => p.published && p.visible && p.status !== 'Archived')
-          .sort((a, b) => a.displayOrder - b.displayOrder);
-      }
-    } catch {
-      projectsQuerySucceeded = false;
-    }
-  }
-
-  if (!hasPublishedDoc && fetchedProjects.length === 0) {
-    return { content: defaultDoc, projects: defaultProjects };
-  }
-
-  // If the projects query itself failed or returned empty before seeding, fall back safely.
-  const finalProjects =
-    projectsQuerySucceeded && (fetchedProjects.length > 0 || hasPublishedDoc)
-      ? fetchedProjects
-      : defaultProjects;
-
-  return { content, projects: finalProjects };
+  // Repository content is the single source of truth for the public site.
+  return {
+    content: createDefaultPortfolioDocument('published'),
+    projects: createDefaultProjects(),
+  };
 }
